@@ -3,8 +3,9 @@ const crypto = require('crypto');
 const { db, today, addDays, hash, audit } = require('./db');
 if (db.prepare('SELECT COUNT(*) c FROM members').get().c) { console.log('Members already exist, seed skipped.'); process.exit(0); }
 const T = today(), pw = process.env.SEED_PASSWORD || crypto.randomBytes(7).toString('base64url');
-const tr = ['Brian Otieno', 'Mercy Wanjiru', 'Kevin Mutua'].map(n => db.prepare('INSERT INTO trainers(name) VALUES(?)').run(n).lastInsertRowid);
-const price = n => db.prepare('SELECT price FROM plans WHERE name=?').get(n).price;
+db.prepare('UPDATE gyms SET name=?,address=?,phone=?,hours=?,till=? WHERE id=1').run('FindFit Demo Gym', 'Kenyatta Avenue, Nairobi', '0711 000 000', 'Mon–Fri 5:30am–10pm, Sat–Sun 7am–6pm', '000000');
+const tr = ['Brian Otieno', 'Mercy Wanjiru', 'Kevin Mutua'].map(n => db.prepare('INSERT INTO trainers(name,gym_id) VALUES(?,1)').run(n).lastInsertRowid);
+const price = n => db.prepare('SELECT price FROM gym_plans WHERE gym_id=1 AND name=?').get(n).price;
 const M = [['Akinyi Odhiambo', 'Premium', 40, 0, 0], ['Peter Kamau', 'Monthly', 12, 0, 1], ['Faith Chebet', 'Student', 3, 0, 2], ['Dennis Ouma', 'Monthly', -6, 1500, 0], ['Lucy Njeri', 'Annual', 210, 0, 1], ['Samuel Kiptoo', 'Weekly', -2, 0, 2], ['Joyce Atieno', 'Premium', 20, 0, 0], ['Hassan Ali', 'Monthly', -15, 4500, 1], ['Grace Mwende', 'Student', 25, 0, 2], ['Collins Rotich', 'Monthly', 6, 0, 0]];
 const ids = M.map((m, i) => {
   const r = db.prepare('INSERT INTO members(code,name,phone,email,plan,expires,due,trainer_id,joined) VALUES(?,?,?,?,?,?,?,?,?)')
@@ -26,6 +27,6 @@ for (let mb = 5; mb >= 0; mb--) for (let k = 0; k < 4 + (5 - mb); k++) {
 [84, 83, 82, 81.2, 80.5, 79.6].forEach((w, i) => db.prepare('INSERT INTO measurements(member_id,date,weight) VALUES(?,?,?)').run(ids[0], addDays(T, -(5 - i) * 28), w));
 [0, 1, 4, 6, 9].forEach(i => db.prepare('INSERT INTO attendance(member_id,check_in) VALUES(?,?)').run(ids[i], new Date().toISOString()));
 [['admin@findfit.local', 'Admin', 'Super Admin'], ['owner@findfit.local', 'Wanjiku Owner', 'Gym Owner'], ['manager@findfit.local', 'Manager', 'Manager'], ['reception@findfit.local', 'Reception', 'Receptionist'], ['trainer@findfit.local', 'Brian Otieno', 'Trainer'], ['accountant@findfit.local', 'Accountant', 'Accountant'], ['member@findfit.local', 'Akinyi Odhiambo', 'Member']]
-  .forEach(([e, n, r]) => db.prepare('INSERT OR IGNORE INTO users(email,name,role,pass_hash,member_id,trainer_id) VALUES(?,?,?,?,?,?)').run(e, n, r, hash(pw), r === 'Member' ? ids[0] : null, r === 'Trainer' ? tr[0] : null));
+  .forEach(([e, n, r]) => db.prepare('INSERT OR IGNORE INTO users(email,name,role,pass_hash,member_id,trainer_id,gym_id) VALUES(?,?,?,?,?,?,?)').run(e, n, r, hash(pw), r === 'Member' ? ids[0] : null, r === 'Trainer' ? tr[0] : null, r === 'Super Admin' ? null : 1));
 audit(null, 'seed', 'demo data loaded');
 console.log('Demo data loaded.\nLogins: admin@ owner@ manager@ reception@ trainer@ accountant@ member@  (all @findfit.local)\nPassword for all: ' + pw);

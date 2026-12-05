@@ -21,6 +21,15 @@ Super Admin, Gym Owner, Manager, Receptionist, Trainer, Accountant, Member. Perm
 Create more users with `npm run create-user -- email "Full Name" Role password [trainerId|memberCode]`.
 Registering a member with an email also creates their portal login (temporary password is shown once).
 
+## Gyms and settings
+- **Super Admin** adds gyms (Settings → Add a gym). Each gym gets its own members, plans, staff, stock, expenses and audit log, plus a
+  Gym Owner login (temporary password shown once). A switcher in the sidebar moves between gyms. Gyms can be deactivated; their users are then locked out.
+- **Gym Owner** (or Super Admin) edits the gym's details (name, address, phone, email, opening hours, capacity, M-Pesa till, receipt footer)
+  and its membership plans (add, reprice, hide). Receipts can be printed with these details.
+- **Staff:** owners add Managers, Receptionists, Trainers and Accountants; managers add the last three. Owners/managers can reset passwords and deactivate
+  staff below their own level.
+- Databases created by the single-gym version are upgraded automatically on first start (existing data becomes gym #1).
+
 ## M-Pesa
 Set the `MPESA_*` variables from your Safaricom Daraja app. The server sends an STK push and marks the payment paid only when
 Safaricom's callback arrives at `/api/mpesa/callback/<MPESA_CALLBACK_SECRET>`. With no credentials, payments are
@@ -33,6 +42,6 @@ It will not work on Vercel/serverless, where the filesystem is not persistent. A
 Set `NODE_ENV=production` and `JWT_SECRET`, serve over HTTPS, and back up `data/findfit.db` regularly.
 
 ## Not built yet
-Multi-branch, SMS/WhatsApp/email sending, QR/card scanner hardware input, class booking calendar, payroll,
+Consolidated cross-gym reports, SMS/WhatsApp/email sending, QR/card scanner hardware input, class booking calendar, payroll,
 CRM/leads and marketing, equipment status editing, scheduled backups, PostgreSQL. `demo/index.html` is the old
 standalone prototype with fake in-memory data.
