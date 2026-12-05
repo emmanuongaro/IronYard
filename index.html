@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IronYard Gym Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eceeef;--card:#fff;--ink:#16212b;--mute:#5d6b78;--line:#d9dee2;--side:#1b2a38;--acc:#e8590c;--acc2:#0e7c7b;--bad:#c0392b;--good:#1f8a4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10171d;--card:#18222b;--ink:#e8edf1;--mute:#93a1ad;--line:#2a3640;--side:#0b1117;--acc:#ff7a33;--acc2:#35b5b3;--bad:#ef6a5b;--good:#4cc27f}}
+:root[data-theme=dark]{--bg:#10171d;--card:#18222b;--ink:#e8edf1;--mute:#93a1ad;--line:#2a3640;--side:#0b1117;--acc:#ff7a33;--acc2:#35b5b3;--bad:#ef6a5b;--good:#4cc27f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;display:flex;min-height:100vh}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+h1{font-size:30px}h2{font-size:20px;margin-bottom:10px}
+aside{width:210px;background:var(--side);color:#cfd8df;padding:16px 10px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+.logo{font:700 26px 'Barlow Condensed',sans-serif;color:#fff;padding:4px 10px 14px}.logo b{color:var(--acc)}
+aside button{all:unset;cursor:pointer;padding:9px 12px;border-radius:6px;font-weight:500}
+aside button:hover{background:#ffffff14}aside button.on{background:var(--acc);color:#fff}
+aside button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.role{margin-top:auto;font-size:13px}.role select{width:100%;margin-top:4px}
+main{flex:1;min-width:0;padding:22px;max-width:1200px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.kpi small{color:var(--mute);display:block}.kpi b{font:700 30px 'Barlow Condensed',sans-serif}
+.kpi.hero{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hero small{color:#ffe3d1}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:13px}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--good)}.no{color:var(--bad)}.wait{color:var(--acc)}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+.btn{font:600 14px Barlow,sans-serif;padding:8px 14px;border:0;border-radius:6px;background:var(--acc2);color:#fff;cursor:pointer}
+.btn.o{background:var(--acc)}.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:5;max-width:90vw}
+svg text{fill:var(--mute);font:11px Barlow,sans-serif}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:sticky;top:0;z-index:4;flex-direction:row;overflow-x:auto;padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px))}.logo,.role{display:none}aside button{white-space:nowrap}main{padding:14px}:root{padding-top:0}}
+</style></head><body>
+<aside id="nav"></aside>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script>
+const TODAY=new Date('2026-12-05');
+const d=n=>{const x=new Date(TODAY);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const KES=n=>'KES '+Math.round(n).toLocaleString('en-KE');
+const PLANS={Daily:{p:300,days:1},Weekly:{p:1500,days:7},Monthly:{p:4500,days:30},Student:{p:3000,days:30},Premium:{p:7500,days:30},Annual:{p:45000,days:365}};
+const trainers=[{n:'Brian Otieno',sess:46,rev:92000},{n:'Mercy Wanjiru',sess:38,rev:76000},{n:'Kevin Mutua',sess:27,rev:54000}];
+let members=[['Akinyi Odhiambo','Premium',40,0,'Brian Otieno'],['Peter Kamau','Monthly',12,0,'Mercy Wanjiru'],['Faith Chebet','Student',3,0,'Kevin Mutua'],['Dennis Ouma','Monthly',-6,1500,'Brian Otieno'],['Lucy Njeri','Annual',210,0,'Mercy Wanjiru'],['Samuel Kiptoo','Weekly',-2,0,'Kevin Mutua'],['Joyce Atieno','Premium',20,0,'Brian Otieno'],['Hassan Ali','Monthly',-15,4500,'Mercy Wanjiru'],['Grace Mwende','Student',25,0,'Kevin Mutua'],['Collins Rotich','Monthly',6,0,'Brian Otieno']].map((m,i)=>({id:'M'+String(101+i),name:m[0],plan:m[1],exp:d(m[2]),due:m[3],trainer:m[4],joined:d(-m[2]-30+(i*9)),frozen:false,suspended:false,att:false}));
+members[0].att=members[1].att=members[4].att=members[6].att=members[9].att=true;
+let payments=[['M101','Premium',7500,'M-Pesa',-1],['M102','Monthly',4500,'Cash',-2],['M105','Annual',45000,'Bank',-4],['M107','Premium',7500,'M-Pesa',-5],['M109','Student',3000,'M-Pesa',-9]].map((p,i)=>({id:'R'+(900+i),m:p[0],plan:p[1],amt:p[2],how:p[3],date:d(p[4])}));
+let stock=[{n:'Whey protein 2kg',q:14,min:5,p:6500},{n:'Gym towel',q:4,min:8,p:800},{n:'Shaker bottle',q:22,min:6,p:600},{n:'Resistance bands',q:3,min:5,p:1200}];
+let equip=[{n:'Treadmill T1',s:'Working',next:'12 Dec'},{n:'Leg press',s:'Service due',next:'7 Dec'},{n:'Spin bike 3',s:'Working',next:'20 Jan'},{n:'Cable machine',s:'Out of order',next:'Awaiting part'}];
+const expenses=[['Rent',90000],['Salaries',140000],['Utilities',32000],['Equipment repairs',18000]];
+const status=m=>m.suspended?'Suspended':m.frozen?'Frozen':m.exp<d(0)?'Expired':'Active';
+const cls={Active:'ok',Expired:'no',Suspended:'no',Frozen:'wait'};
+const tag=s=>`<span class="tag ${cls[s]||'wait'}">${s}</span>`;
+const ROLES={'Super Admin':'all','Gym Owner':['dash','members','plans','attend','trainers','pay','stock'],'Manager':['dash','members','plans','attend','trainers','pay','stock'],'Receptionist':['members','attend','pay'],'Trainer':['members','trainers'],'Accountant':['dash','pay'],'Member':['portal']};
+const PAGES={dash:'Dashboard',members:'Members',plans:'Memberships',attend:'Attendance',trainers:'Trainers',pay:'Payments',stock:'Inventory',portal:'My account'};
+let role='Super Admin',page='dash';
+const $=s=>document.querySelector(s);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
+const allowed=()=>ROLES[role]==='all'?Object.keys(PAGES).filter(k=>k!=='portal'):ROLES[role];
+function nav(){const a=allowed();if(!a.includes(page))page=a[0];
+$('#nav').innerHTML='<div class="logo">Iron<b>Yard</b></div>'+a.map(k=>`<button class="${k===page?'on':''}" onclick="go('${k}')">${PAGES[k]}</button>`).join('')+`<label class="role">Signed in as<select onchange="role=this.value;nav();render()">${Object.keys(ROLES).map(r=>`<option ${r===role?'selected':''}>${r}</option>`).join('')}</select></label>`}
+function go(p){page=p;nav();render()}
+function line(vals,labels,color){const w=320,h=130,mx=Math.max(...vals)*1.1,pts=vals.map((v,i)=>[30+i*(w-40)/(vals.length-1),h-20-(v/mx)*(h-35)]);
+return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Trend chart"><path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('')}" fill="none" stroke="${color}" stroke-width="3"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${color}"/>`).join('')}${labels.map((l,i)=>`<text x="${pts[i][0]}" y="${h-4}" text-anchor="middle">${l}</text>`).join('')}</svg>`}
+function bars(items){const mx=Math.max(...items.map(i=>i[1]));return items.map(i=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;margin:0"><span>${i[0]}</span><b>${i[1]}</b></div><div class="bar"><i style="width:${i[1]/mx*100}%"></i></div></div>`).join('')}
+const months=['Jul','Aug','Sep','Oct','Nov','Dec'];
+function dash(){const act=members.filter(m=>status(m)==='Active').length,exp=members.filter(m=>status(m)==='Expired').length;
+const rev=payments.reduce((s,p)=>s+p.amt,0)+310000,ex=expenses.reduce((s,e)=>s+e[1],0),out=members.reduce((s,m)=>s+m.due,0);
+const soon=members.filter(m=>m.exp>=d(0)&&m.exp<=d(14));
+const pc={};members.forEach(m=>pc[m.plan]=(pc[m.plan]||0)+1);
+return `<div class="top"><h1>Dashboard</h1><span style="color:var(--mute)">${TODAY.toDateString()}</span></div>
+<div class="grid"><div class="card kpi hero"><small>Monthly revenue</small><b>${KES(rev)}</b></div><div class="card kpi"><small>Monthly expenses</small><b>${KES(ex)}</b></div><div class="card kpi"><small>Total members</small><b>${members.length}</b></div><div class="card kpi"><small>Active / expired</small><b>${act} / ${exp}</b></div><div class="card kpi"><small>In gym today</small><b>${members.filter(m=>m.att).length}</b></div><div class="card kpi"><small>New this month</small><b>${members.filter(m=>m.joined>=d(-30)).length}</b></div><div class="card kpi"><small>Outstanding</small><b class="no">${KES(out)}</b></div></div>
+<div class="grid g2"><div class="card"><h2>Revenue (KES thousands)</h2>${line([268,291,305,322,340,rev/1000|0],months,'var(--acc)')}</div><div class="card"><h2>Membership growth</h2>${line([62,70,79,88,97,104],months,'var(--acc2)')}</div></div>
+<div class="grid g2"><div class="card"><h2>Renewal alerts</h2>${soon.length?soon.map(m=>`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span>${m.name} <small style="color:var(--mute)">expires ${m.exp}</small></span><button class="btn g" onclick="toast('Reminder sent to ${m.name} by SMS and WhatsApp')">Remind</button></div>`).join(''):'No renewals due in the next 14 days.'}</div>
+<div class="card"><h2>Popular programs</h2>${bars(Object.entries(pc).sort((a,b)=>b[1]-a[1]))}</div>
+<div class="card"><h2>Trainer performance</h2>${bars(trainers.map(t=>[t.n,t.sess]))}<small style="color:var(--mute)">Sessions delivered this month</small></div></div>`}
+function membersV(){const can=!['Trainer'].includes(role);
+return `<div class="top"><h1>Members</h1></div>
+${can?`<div class="card" style="margin-bottom:14px"><h2>Register member</h2><div class="row"><input id="nm" placeholder="Full name"><input id="ph" placeholder="Phone (07…)" inputmode="tel"><input id="ec" placeholder="Emergency contact"><select id="pl">${Object.keys(PLANS).map(p=>`<option>${p}</option>`).join('')}</select><button class="btn o" onclick="addM()">Register and bill</button></div></div>`:''}
+<div class="card scroll"><table><tr><th>ID</th><th>Name</th><th>Plan</th><th>Expires</th><th>Trainer</th><th>Status</th><th></th></tr>${members.filter(m=>role!=='Trainer'||m.trainer==='Brian Otieno').map(m=>`<tr><td>${m.id}</td><td>${m.name}</td><td>${m.plan}</td><td>${m.exp}</td><td>${m.trainer}</td><td>${tag(status(m))}</td><td>${can?`<button class="btn g" onclick="freeze('${m.id}')">${m.frozen?'Unfreeze':'Freeze'}</button> <button class="btn g" onclick="susp('${m.id}')">${m.suspended?'Reinstate':'Suspend'}</button>`:''}</td></tr>`).join('')}</table></div>${role==='Trainer'?'<p style="color:var(--mute)">Showing members assigned to you.</p>':''}`}
+function addM(){const n=$('#nm').value.trim();if(!n)return toast('Enter the member’s full name first.');const pl=$('#pl').value;
+const id='M'+(101+members.length);members.unshift({id,name:n,plan:pl,exp:d(PLANS[pl].days),due:PLANS[pl].p,trainer:trainers[members.length%3].n,joined:d(0),frozen:false,suspended:false,att:false});toast(n+' registered. '+KES(PLANS[pl].p)+' is due.');render()}
+function freeze(id){const m=members.find(x=>x.id===id);m.frozen=!m.frozen;toast(m.name+(m.frozen?' membership frozen.':' membership resumed.'));render()}
+function susp(id){const m=members.find(x=>x.id===id);m.suspended=!m.suspended;toast(m.name+(m.suspended?' suspended.':' reinstated.'));render()}
+function plansV(){return `<div class="top"><h1>Memberships</h1></div><div class="grid">${Object.entries(PLANS).map(([k,v])=>`<div class="card kpi"><small>${k}</small><b>${KES(v.p)}</b><small>${v.days} day${v.days>1?'s':''} access · ${members.filter(m=>m.plan===k).length} members</small></div>`).join('')}</div>
+<div class="card"><h2>Renew a membership</h2><div class="row"><select id="rm">${members.map(m=>`<option value="${m.id}">${m.name} (${status(m)})</option>`).join('')}</select><input id="dc" type="number" min="0" max="100" placeholder="Discount %" style="width:120px"><button class="btn o" onclick="renew()">Renew</button></div><small style="color:var(--mute)">Renewal extends from today if expired, otherwise from the current expiry date.</small></div>`}
+function renew(){const m=members.find(x=>x.id===$('#rm').value),dc=+$('#dc').value||0,P=PLANS[m.plan];const base=m.exp>d(0)?new Date(m.exp):new Date(TODAY);base.setDate(base.getDate()+P.days);m.exp=base.toISOString().slice(0,10);const amt=P.p*(1-dc/100);payments.unshift({id:'R'+(900+payments.length),m:m.id,plan:m.plan,amt,how:'Cash',date:d(0)});toast(m.name+' renewed to '+m.exp+'. Receipt for '+KES(amt)+' issued.');render()}
+function attendV(){const inn=members.filter(m=>m.att);
+return `<div class="top"><h1>Attendance</h1></div><div class="grid g2"><div class="card"><h2>Check in</h2><div class="row"><select id="ci">${members.map(m=>`<option value="${m.id}">${m.id} · ${m.name}</option>`).join('')}</select><button class="btn o" onclick="checkin()">Scan / check in</button></div><small style="color:var(--mute)">Pick a member to simulate a QR or card scan. Expired, frozen and suspended memberships are refused.</small></div>
+<div class="card kpi"><small>Gym occupancy now</small><b>${inn.length} / 40</b><div class="bar" style="margin-top:8px"><i style="width:${inn.length/40*100}%"></i></div></div></div>
+<div class="card scroll"><h2>Currently inside</h2><table><tr><th>Name</th><th>Plan</th><th></th></tr>${inn.map(m=>`<tr><td>${m.name}</td><td>${m.plan}</td><td><button class="btn g" onclick="out('${m.id}')">Check out</button></td></tr>`).join('')||'<tr><td>No one is checked in.</td></tr>'}</table></div>`}
+function checkin(){const m=members.find(x=>x.id===$('#ci').value),s=status(m);if(s!=='Active')return toast('Entry denied: '+m.name+' is '+s.toLowerCase()+'. Renew at reception.');if(m.att)return toast(m.name+' is already checked in.');m.att=true;toast('Welcome, '+m.name+'. Checked in.');render()}
+function out(id){members.find(x=>x.id===id).att=false;render()}
+function trainersV(){return `<div class="top"><h1>Trainers</h1></div><div class="grid">${trainers.map(t=>`<div class="card kpi"><small>${t.n}</small><b>${t.sess} sessions</b><small>${members.filter(m=>m.trainer===t.n).length} clients · commission ${KES(t.rev*0.4)}</small></div>`).join('')}</div>
+<div class="card scroll"><h2>Workout plans</h2><table><tr><th>Member</th><th>Goal</th><th>Plan</th><th>Progress</th></tr>${members.slice(0,5).map((m,i)=>`<tr><td>${m.name}</td><td>${['Fat loss','Muscle gain','Endurance','Strength','Mobility'][i]}</td><td>${['4-day split','Push/pull/legs','5k builder','5×5','Yoga + core'][i]}</td><td style="min-width:130px"><div class="bar"><i style="width:${[70,45,82,30,60][i]}%"></i></div></td></tr>`).join('')}</table></div>`}
+function payV(){const out=members.filter(m=>m.due>0);
+return `<div class="top"><h1>Payments</h1></div><div class="grid g2"><div class="card"><h2>Take payment</h2><div class="row"><select id="pm">${members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select><select id="ph2"><option>M-Pesa</option><option>Cash</option><option>Bank</option></select></div><div class="row"><input id="pa" type="number" min="1" placeholder="Amount (KES)"><input id="pn" placeholder="M-Pesa phone 07…" inputmode="tel"><button class="btn o" onclick="pay()">Collect</button></div></div>
+<div class="card"><h2>Outstanding balances</h2>${out.map(m=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><span>${m.name}</span><b class="no">${KES(m.due)}</b></div>`).join('')||'All members are paid up.'}</div></div>
+<div class="card scroll"><h2>Receipts</h2><table><tr><th>Receipt</th><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th></tr>${payments.map(p=>`<tr><td>${p.id}</td><td>${p.m}</td><td>${p.plan}</td><td>${KES(p.amt)}</td><td>${p.how}</td><td>${p.date}</td></tr>`).join('')}</table></div>
+<div class="card scroll" style="margin-top:14px"><h2>Expenses</h2><table><tr><th>Item</th><th>Amount</th></tr>${expenses.map(e=>`<tr><td>${e[0]}</td><td>${KES(e[1])}</td></tr>`).join('')}</table></div>`}
+function pay(){const m=members.find(x=>x.id===$('#pm').value),a=+$('#pa').value,how=$('#ph2').value;if(!a)return toast('Enter an amount to collect.');if(how==='M-Pesa'&&!/^(07|01)\d{8}$/.test($('#pn').value))return toast('Enter a valid Safaricom number like 0712345678.');
+toast(how==='M-Pesa'?'STK push sent to '+$('#pn').value+'. Waiting for PIN… (demo)':'Recording payment…');
+setTimeout(()=>{payments.unshift({id:'R'+(900+payments.length),m:m.id,plan:m.plan,amt:a,how,date:d(0)});m.due=Math.max(0,m.due-a);toast('Payment received. Receipt R'+(899+payments.length)+' issued.');render()},how==='M-Pesa'?1800:300)}
+function stockV(){return `<div class="top"><h1>Inventory</h1></div><div class="grid g2"><div class="card scroll"><h2>Supplements and merchandise</h2><table><tr><th>Item</th><th>Stock</th><th>Price</th><th></th></tr>${stock.map((s,i)=>`<tr><td>${s.n}</td><td>${s.q}</td><td>${KES(s.p)}</td><td>${s.q<=s.min?'<span class="tag no">Low stock</span> <button class="btn g" onclick="restock(${i})">Reorder +10</button>':''}</td></tr>`).join('')}</table></div>
+<div class="card scroll"><h2>Equipment</h2><table><tr><th>Item</th><th>Status</th><th>Next service</th></tr>${equip.map(e=>`<tr><td>${e.n}</td><td>${tag(e.s==='Working'?'Active':e.s==='Service due'?'Frozen':'Expired').replace(/>(Active|Frozen|Expired)</,'>'+e.s+'<')}</td><td>${e.next}</td></tr>`).join('')}</table></div></div>`}
+function restock(i){stock[i].q+=10;toast(stock[i].n+' reorder logged.');render()}
+function portal(){const m=members[0];return `<div class="top"><h1>Hello, ${m.name.split(' ')[0]}</h1></div><div class="grid"><div class="card kpi hero"><small>Membership</small><b>${m.plan}</b><small>Expires ${m.exp}</small></div><div class="card kpi"><small>Status</small><b>${status(m)}</b></div><div class="card kpi"><small>Trainer</small><b style="font-size:24px">${m.trainer}</b></div></div>
+<div class="grid g2"><div class="card"><h2>Fitness progress</h2>${line([84,83,82,81.2,80.5,79.6],months,'var(--acc2)')}<small style="color:var(--mute)">Body weight (kg)</small></div><div class="card"><h2>Book personal training</h2><div class="row"><select id="bk"><option>Mon 6:00 pm</option><option>Wed 7:00 am</option><option>Fri 5:30 pm</option></select><button class="btn o" onclick="toast('Session booked with ${m.trainer}. You will get an SMS reminder.')">Book session</button></div><h2 style="margin-top:14px">Receipts</h2>${payments.filter(p=>p.m===m.id).map(p=>`<div>${p.id} · ${KES(p.amt)} · ${p.date}</div>`).join('')}</div></div>`}
+const V={dash,members:membersV,plans:plansV,attend:attendV,trainers:trainersV,pay:payV,stock:stockV,portal};
+function render(){$('#view').innerHTML=V[page]();window.scrollTo(0,0)}
+nav();render();
+</script></body></html>
