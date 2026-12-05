@@ -1,4 +1,4 @@
-# IronYard Gym Manager
+# FindFit Gym Manager
 
 A single-page prototype of a gym management system: dashboard, members, memberships, attendance (with expired-membership entry blocking), trainers, payments (simulated M-Pesa), inventory, and role-based menus.
 
