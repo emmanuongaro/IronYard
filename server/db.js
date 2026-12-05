@@ -1,11 +1,15 @@
 process.env.TZ = process.env.TZ || 'Africa/Nairobi';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite'); // built into Node 22.5+, no native build needed
 const file = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'findfit.db');
 fs.mkdirSync(path.dirname(file), { recursive: true });
-const db = new Database(file);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const raw = new DatabaseSync(file);
+raw.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+const db = {
+  exec: s => raw.exec(s),
+  prepare: s => raw.prepare(s),
+  transaction: fn => (...a) => { raw.exec('BEGIN'); try { const r = fn(...a); raw.exec('COMMIT'); return r; } catch (e) { raw.exec('ROLLBACK'); throw e; } }
+};
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS plans(name TEXT PRIMARY KEY, price INTEGER NOT NULL, days INTEGER NOT NULL);

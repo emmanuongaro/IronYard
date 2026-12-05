@@ -3,9 +3,10 @@
 Gym management system: members, memberships, attendance with entry blocking, trainers and workout plans,
 payments (cash, bank, M-Pesa STK push), expenses, inventory, member portal, role-based access and an audit log.
 
-**Stack:** Node.js + Express, SQLite (`better-sqlite3`), plain HTML/JS front end served from `public/`.
+**Stack:** Node.js + Express, SQLite (`node:sqlite`), plain HTML/JS front end served from `public/`.
 
 ## Run it
+Needs Node.js 22.5 or newer (uses the built-in SQLite, so nothing to compile).
 ```bash
 npm install
 npm run seed      # optional: demo data + demo logins (prints a random password)

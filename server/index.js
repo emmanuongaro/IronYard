@@ -115,7 +115,7 @@ app.post('/api/members', auth, allow(...FRONT), wrap((req, res) => {
   db.transaction(() => {
     const t = db.prepare('SELECT t.id FROM trainers t ORDER BY (SELECT COUNT(*) FROM members m WHERE m.trainer_id=t.id) LIMIT 1').get();
     const i = db.prepare('INSERT INTO members(code,name,phone,email,emergency_contact,plan,expires,due,trainer_id,joined) VALUES(?,?,?,?,?,?,?,?,?,?)')
-      .run('tmp' + crypto.randomBytes(4).toString('hex'), name, phone, email, ec, P.name, addDays(today(), P.days), P.price, t && t.id, today());
+      .run('tmp' + crypto.randomBytes(4).toString('hex'), name, phone, email, ec, P.name, addDays(today(), P.days), P.price, (t && t.id) || null, today());
     code = 'M' + (100 + i.lastInsertRowid); db.prepare('UPDATE members SET code=? WHERE id=?').run(code, i.lastInsertRowid);
     if (email) { temp = crypto.randomBytes(6).toString('base64url'); db.prepare("INSERT INTO users(email,name,role,pass_hash,member_id) VALUES(?,?,'Member',?,?)").run(email, name, hash(temp), i.lastInsertRowid); }
   })();
