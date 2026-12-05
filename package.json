@@ -1,0 +1,20 @@
+{
+  "name": "findfit-gym-manager",
+  "version": "1.0.0",
+  "description": "FindFit gym management system: Node + SQLite API with role-based access, M-Pesa STK push and audit log",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "create-user": "node server/create-user.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^4.22.3"
+  }
+}
